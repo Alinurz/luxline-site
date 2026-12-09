@@ -194,9 +194,9 @@
 
   /* ---------- ДО / ПОСЛЕ ---------- */
   var BA = [
-    'https://images.unsplash.com/photo-1554294314-80a5fb7e6bd5?w=1400&q=72&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1605437241278-c1806d14a4d9?w=1400&q=72&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1565689876697-e467b6c54da2?w=1400&q=72&auto=format&fit=crop'
+    'https://i8.photo.2gis.com/photo-gallery/0753bfa3-0d72-4dc8-bc10-4c01971d30ce.jpg',
+    'https://i1.photo.2gis.com/photo-gallery/250c8fcf-e95d-478f-90ef-d01c65f82d00.jpg',
+    'https://i0.photo.2gis.com/photo-gallery/52a5f032-2b76-44b6-8f92-6c6823c8695f.jpg'
   ];
   if (Array.isArray(CFG.beforeAfter) && CFG.beforeAfter.length) BA = CFG.beforeAfter;
   var ba = $('#ba'), range = $('.ba-range', ba);
@@ -206,7 +206,6 @@
       $$('#baTabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
       var src = BA[+b.dataset.ba]; if (!src) return;
       var imgs = $$('img', ba);
-      if (typeof src === 'object') { src = src; }
       ba.classList.add('swap');
       setTimeout(function () {
         if (typeof src === 'object') { imgs[0].src = src.after; imgs[1].src = src.before; }
@@ -388,6 +387,26 @@
   if (CFG.photos) Object.keys(CFG.photos).forEach(function (sel) {
     var img = $(sel); if (img && CFG.photos[sel]) { img.src = CFG.photos[sel]; var ex = img.parentElement.querySelector('.ex'); if (ex) ex.remove(); }
   });
+
+  /* ---------- ГАЛЕРЕЯ: просмотр крупно ---------- */
+  var gal = $$('.gi'), lb = $('#lb'), lbImg = $('img', lb), lbC = $('.lb-c', lb), gi = 0;
+  function lbShow(i) {
+    gi = (i + gal.length) % gal.length;
+    lbImg.classList.remove('in'); lbImg.src = gal[gi].dataset.full; lbImg.alt = $('img', gal[gi]).alt;
+    lbImg.onload = function () { lbImg.classList.add('in'); };
+    lbC.textContent = (gi + 1) + ' / ' + gal.length + ' · ' + lbImg.alt;
+  }
+  function lbOpen(i) { lb.hidden = false; document.body.style.overflow = 'hidden'; requestAnimationFrame(function () { lb.classList.add('on'); }); lbShow(i); }
+  function lbClose() { lb.classList.remove('on'); document.body.style.overflow = ''; setTimeout(function () { lb.hidden = true; }, 300); }
+  gal.forEach(function (b, i) { b.addEventListener('click', function () { lbOpen(i); }); });
+  $('.lb-x', lb).addEventListener('click', lbClose);
+  $('.lb-p', lb).addEventListener('click', function (e) { e.stopPropagation(); lbShow(gi - 1); });
+  $('.lb-n', lb).addEventListener('click', function (e) { e.stopPropagation(); lbShow(gi + 1); });
+  lb.addEventListener('click', function (e) { if (e.target === lb) lbClose(); });
+  document.addEventListener('keydown', function (e) { if (lb.hidden) return; if (e.key === 'Escape') lbClose(); if (e.key === 'ArrowLeft') lbShow(gi - 1); if (e.key === 'ArrowRight') lbShow(gi + 1); });
+  var tx = null;
+  lb.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) lbShow(gi + (dx < 0 ? 1 : -1)); tx = null; });
 
   /* ---------- ТОСТ ---------- */
   var tEl = $('#toast'), tT;

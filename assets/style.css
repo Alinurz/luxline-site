@@ -421,3 +421,25 @@ img.broken{opacity:0}
 }
 .pl th:first-child,.pl td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
 @media (max-width:640px){.f-row{grid-template-columns:1.15fr 1fr;gap:10px}.f-row select{font-size:15px;padding-left:12px;padding-right:30px;background-position:right 10px center}}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gi{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#25212a,#121216);padding:0}
+.gi:nth-child(1),.gi:nth-child(8){grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.gi img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease),filter .4s}
+.gi:hover img{transform:scale(1.07);filter:brightness(1.1)}
+.gi::after{content:"⤢";position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);opacity:0;transition:opacity .3s}
+.gi:hover::after{opacity:1}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(5,5,7,.94);display:grid;place-items:center;opacity:0;transition:opacity .3s}
+.lb.on{opacity:1}
+.lb[hidden]{display:none}
+.lb img{max-width:92vw;max-height:82vh;border-radius:12px;opacity:0;transform:scale(.96);transition:opacity .4s,transform .4s var(--ease)}
+.lb img.in{opacity:1;transform:none}
+.lb button{position:absolute;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.08);font-size:26px;display:grid;place-items:center}
+.lb button:hover{background:rgba(212,175,106,.3)}
+.lb-x{top:16px;right:16px;font-size:20px!important}
+.lb-p{left:16px;top:50%;translate:0 -50%}
+.lb-n{right:16px;top:50%;translate:0 -50%}
+.lb-c{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:var(--mut);font-size:13px;padding:0 20px}
+@media (max-width:900px){.gal{grid-template-columns:repeat(3,1fr)}.gi:nth-child(8){grid-column:auto;grid-row:auto;aspect-ratio:4/3}}
+@media (max-width:640px){.gal{grid-template-columns:1fr 1fr;gap:8px}.gi:nth-child(1){grid-column:span 2;grid-row:auto;aspect-ratio:16/10}.lb-p,.lb-n{top:auto;bottom:50px;translate:none}}
