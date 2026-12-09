@@ -8,10 +8,11 @@
  * Маршруты:
  *   POST /            — заявка с сайта → сообщение в группу мастеров
  *   POST /tg          — webhook Telegram: кнопки «Беру», «Готово», команда /id
- *   GET  /setup?key=… — один раз подключить webhook (key = WEBHOOK_SECRET)
+ *   GET  /setup       — один раз подключить webhook (безопасно открывать много раз)
  *   GET  /            — проверка, что Worker жив
  *
- * Секреты (Settings → Variables): BOT_TOKEN, CHAT_ID, WEBHOOK_SECRET.
+ * Секрет (Settings → Variables): BOT_TOKEN. Переменная: CHAT_ID (id группы).
+ * Секрет для webhook вычисляется из токена сам, отдельно задавать не нужно.
  * Переменная: ALLOWED_ORIGINS — адреса сайта через запятую.
  */
 
@@ -35,9 +36,9 @@ export default {
     if (url.pathname === '/tg' && req.method === 'POST') return handleTelegram(req, env);
 
     if (url.pathname === '/setup' && req.method === 'GET') {
-      if (!env.WEBHOOK_SECRET || url.searchParams.get('key') !== env.WEBHOOK_SECRET) return new Response('forbidden', { status: 403 });
+      if (!env.BOT_TOKEN) return new Response('Сначала добавьте секрет BOT_TOKEN', { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       const hook = `${url.origin}/tg`;
-      const r = await tg(env, 'setWebhook', { url: hook, secret_token: env.WEBHOOK_SECRET, allowed_updates: ['message', 'callback_query'] });
+      const r = await tg(env, 'setWebhook', { url: hook, secret_token: await hookSecret(env), allowed_updates: ['message', 'callback_query'] });
       return new Response(r.ok ? `Готово: webhook подключён к ${hook}` : `Ошибка: ${JSON.stringify(r)}`, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
 
@@ -92,7 +93,7 @@ export default {
 
 // ---- кнопки в группе: кто взял заявку, кто закрыл ----
 async function handleTelegram(req, env) {
-  if (req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== env.WEBHOOK_SECRET) return new Response('forbidden', { status: 403 });
+  if (req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== await hookSecret(env)) return new Response('forbidden', { status: 403 });
   const u = await req.json().catch(() => ({}));
 
   // /id — узнать id группы при настройке
@@ -156,6 +157,12 @@ function rebuild(m) {
     pos = e.offset + e.length;
   }
   return out + esc(t.slice(pos));
+}
+
+// Секрет webhook = SHA-256 от токена: знает только Telegram и этот Worker
+async function hookSecret(env) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('luxline:' + env.BOT_TOKEN));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 async function tg(env, method, body) {

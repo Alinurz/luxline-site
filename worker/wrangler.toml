@@ -6,7 +6,7 @@ compatibility_date = "2026-12-01"
 # Сайты, с которых разрешено отправлять заявки (через запятую)
 ALLOWED_ORIGINS = "https://alinurz.github.io"
 
-# Секреты задаются командой `npx wrangler secret put ИМЯ` или в панели Cloudflare:
-#   BOT_TOKEN       — токен от @BotFather
-#   CHAT_ID         — id группы мастеров (начинается с -100…)
-#   WEBHOOK_SECRET  — любая длинная случайная строка
+CHAT_ID = "0"   # id группы мастеров (начинается с -100…), узнать командой /id в группе
+
+# Секрет задаётся в панели Cloudflare или `npx wrangler secret put BOT_TOKEN`:
+#   BOT_TOKEN — токен от @BotFather
