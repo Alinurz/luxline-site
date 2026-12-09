@@ -1,8 +1,8 @@
 /* Настройки сайта. Меняются без программиста. */
 window.LUX_CONFIG = {
   // Адрес вашего Cloudflare Worker (см. docs/TELEGRAM-BOT.md).
-  // Пока пусто, заявки уходят в WhatsApp с готовым текстом.
-  endpoint: '',
+  // Если пусто или бот недоступен, заявка уходит в WhatsApp с готовым текстом.
+  endpoint: 'https://luxline-bot.a-alinur2904.workers.dev/',
 
   // Номер WhatsApp для запасного варианта, только цифры
   whatsapp: '77766777766',
