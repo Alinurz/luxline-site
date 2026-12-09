@@ -28,41 +28,30 @@
 2. Добавьте Гашата, администратора и мастеров.
 3. Добавьте в группу бота (по логину из шага 1).
 
-### Шаг 3. Создать Worker в Cloudflare (5 мин)
-1. Зарегистрируйтесь на **dash.cloudflare.com** (бесплатно, нужна почта).
-2. Слева **Workers & Pages** → **Create** → **Create Worker**.
-3. Имя: `luxline-bot` → **Deploy**.
-4. Нажмите **Edit code**, удалите всё и вставьте содержимое файла `worker/worker.js` из этого репозитория → **Deploy**.
-5. Запомните адрес Worker, он вида `https://luxline-bot.ВАШ-НИК.workers.dev`.
+### Шаг 3. Worker в Cloudflare (уже сделан)
+Worker `luxline-bot` создан, код из `worker/worker.js` залит, адрес: `https://luxline-bot.a-alinur2904.workers.dev`. Переменная `ALLOWED_ORIGINS = https://alinurz.github.io` добавлена (если будет свой домен, допишите через запятую).
 
-### Шаг 4. Секреты (3 мин)
-В Worker: **Settings → Variables and Secrets → Add**:
+### Шаг 4. Токен бота (1 мин, делаете вы)
+Cloudflare → Workers & Pages → `luxline-bot` → **Settings** → **Variables and Secrets** → **Add variable**:
+- Key: `BOT_TOKEN`
+- Value: токен от BotFather
+- Поставьте галочку **Secret**
+- **Add variable and deploy**
 
-| Имя | Тип | Значение |
-|---|---|---|
-| `BOT_TOKEN` | Secret | токен из шага 1 |
-| `WEBHOOK_SECRET` | Secret | любая длинная строка, например `LuxLine-2026-x7Kq9pZ` |
-| `CHAT_ID` | Secret | пока поставьте `0`, заменим в шаге 6 |
-| `ALLOWED_ORIGINS` | Text | `https://alinurz.github.io` (если будет свой домен, добавьте через запятую: `https://alinurz.github.io,https://luxline.kz`) |
-
-Нажмите **Deploy**.
+Секрет для кнопок Worker вычисляет из токена сам, больше ничего задавать не нужно.
 
 ### Шаг 5. Подключить кнопки (30 сек)
-Откройте в браузере:
-```
-https://luxline-bot.ВАШ-НИК.workers.dev/setup?key=ВАШ_WEBHOOK_SECRET
-```
-Должно появиться «Готово: webhook подключён».
+Откройте в браузере `https://luxline-bot.a-alinur2904.workers.dev/setup`. Должно появиться «Готово: webhook подключён». Открывать повторно безопасно.
 
 ### Шаг 6. Узнать ID группы (1 мин)
 1. В группе мастеров напишите `/id`.
 2. Бот ответит: `ID этого чата: -100...`.
-3. Вставьте это число в секрет `CHAT_ID` (шаг 4) → **Deploy**.
+3. Добавьте переменную `CHAT_ID` с этим числом (не секрет) → **Add variable and deploy**.
 
 ### Шаг 7. Включить на сайте (1 мин)
 В файле `config.js` впишите адрес Worker:
 ```js
-endpoint: 'https://luxline-bot.ВАШ-НИК.workers.dev/',
+endpoint: 'https://luxline-bot.a-alinur2904.workers.dev/',
 ```
 Сохраните на GitHub. Через минуту отправьте тестовую заявку с сайта: она придёт в группу.
 
@@ -84,8 +73,8 @@ endpoint: 'https://luxline-bot.ВАШ-НИК.workers.dev/',
 - **Добавить или убрать мастера.** Просто добавьте или удалите человека из группы. Код трогать не нужно.
 - **Закрепите сообщение** в группе: «Взял заявку → позвони в течение 10 минут → нажми ✅».
 - **Ночью** (после 23:00) заявки тоже приходят: утром разберите их первыми.
-- **Утёк токен?** В @BotFather: `/revoke` → выберите бота → новый токен вставьте в `BOT_TOKEN`. Старый перестанет работать.
+- **Утёк токен?** В @BotFather: `/revoke` → выберите бота → новый токен вставьте в `BOT_TOKEN`, затем снова откройте `/setup`. Старый перестанет работать.
 - **Сменили группу?** Напишите `/id` в новой группе и обновите `CHAT_ID`.
 
 ## Проверка, что всё живо
-Откройте `https://luxline-bot.ВАШ-НИК.workers.dev/`: должно быть «Lux Line bot: OK».
+Откройте `https://luxline-bot.a-alinur2904.workers.dev/`: должно быть «Lux Line bot: OK».
