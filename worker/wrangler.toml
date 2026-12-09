@@ -1,0 +1,12 @@
+name = "luxline-bot"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Сайты, с которых разрешено отправлять заявки (через запятую)
+ALLOWED_ORIGINS = "https://alinurz.github.io"
+
+# Секреты задаются командой `npx wrangler secret put ИМЯ` или в панели Cloudflare:
+#   BOT_TOKEN       — токен от @BotFather
+#   CHAT_ID         — id группы мастеров (начинается с -100…)
+#   WEBHOOK_SECRET  — любая длинная случайная строка
