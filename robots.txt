@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alinurz.github.io/luxline-site/sitemap.xml
