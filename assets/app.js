@@ -4,12 +4,12 @@
   var CFG = window.LUX_CONFIG || {};
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var fmt = function (n) { return Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ') + ' ₸'; };
+  var fmt = function (n) { return Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ') + ' ₸'; };
 
   /* ---------- ДАННЫЕ ПРАЙСА (из 2ГИС, тенге) ---------- */
   var CARS = [
-    { name: 'Легковая', sub: 'седан, хэтчбек', svg: 'M4 26h64M8 26v-4l6-2 8-8h22l10 8 8 2v4M20 26a4 4 0 008 0M46 26a4 4 0 008 0' },
-    { name: 'Кроссовер', sub: 'RAV4, Tucson', svg: 'M4 26h64M8 26v-6l4-2 8-8h26l10 8 6 2v6M20 26a4.5 4.5 0 009 0M45 26a4.5 4.5 0 009 0' },
+    { name: 'Легковая', sub: 'седан, хэтчбек', svg: 'M4 26h64M8 26v-4l6-2 8-8h22l10 8 8 2v4M20 26a4 4 0 008 0M46 26a4 4 0 008 0' },
+    { name: 'Кроссовер', sub: 'RAV4, Tucson', svg: 'M4 26h64M8 26v-6l4-2 8-8h26l10 8 6 2v6M20 26a4.5 4.5 0 009 0M45 26a4.5 4.5 0 009 0' },
     { name: 'Джип', sub: 'Prado, X5', svg: 'M4 26h64M8 26V16l4-2 6-8h30l8 8 6 2v10M19 26a5 5 0 0010 0M45 26a5 5 0 0010 0M20 14h28' },
     { name: 'Большой джип', sub: 'LC 300, Tahoe', svg: 'M2 26h68M5 26V14l4-2 5-7h36l9 7 6 2v12M17 26a5 5 0 0010 0M47 26a5 5 0 0010 0M14 12h40' },
     { name: 'Микроавтобус', sub: 'Starex, Sprinter', svg: 'M2 26h68M5 26V8l3-3h46l8 9 5 3v9M16 26a5 5 0 0010 0M48 26a5 5 0 0010 0M8 13h50' }
@@ -47,10 +47,10 @@
     { title: 'Химчистка по частям', note: 'цены от', head: ['Что чистим', 'Цена'],
       rows: [['Потолок', 7000], ['Напольное покрытие', 7000], ['Сиденье (1 шт)', 5000], ['Багажник', 5000], ['Панель', 4000], ['Дверь (1 шт)', 2000], ['Полики', 2000], ['Ремни безопасности', 2000]].map(function (r) { return [r[0], 'от ' + fmt(r[1])]; }) },
     { title: 'Дополнительные услуги', note: 'для любого авто', head: ['Услуга', 'Цена'],
-      rows: [['Мойка двигателя', 'от 6 000 ₸'], ['Мойка днища', 'от 10 000 ₸'], ['Консервация двигателя', '3 000–5 000 ₸'], ['Полировка салона', 'от 5 000 ₸'], ['Кондиционер кожаных поверхностей', 'от 5 000 ₸'], ['Силикон шин', '1 200 ₸'], ['Силикон проёмов, зимой (1 проём)', '300 ₸'], ['Удаление гудрона', 'от 1 000 ₸'], ['Очистка стёкол от надписей и скотча', 'от 1 000 ₸'], ['Повышенное загрязнение', 'от 1 000 ₸']] },
+      rows: [['Мойка двигателя', 'от 6 000 ₸'], ['Мойка днища', 'от 10 000 ₸'], ['Консервация двигателя', '3 000–5 000 ₸'], ['Полировка салона', 'от 5 000 ₸'], ['Кондиционер кожаных поверхностей', 'от 5 000 ₸'], ['Силикон шин', '1 200 ₸'], ['Силикон проёмов, зимой (1 проём)', '300 ₸'], ['Удаление гудрона', 'от 1 000 ₸'], ['Очистка стёкол от надписей и скотча', 'от 1 000 ₸'], ['Повышенное загрязнение', 'от 1 000 ₸']] },
     { title: 'Генеральная уборка салона', note: 'мыльный раствор', head: ['Авто', 'Цена'],
-      rows: [['Легковая', 'от 5 000 ₸'], ['Джип', 'от 7 000 ₸']] },
-    { title: 'Мото-транспорт', note: '', head: ['Услуга', 'Цена'], rows: [['Мойка мотоцикла', 'от 2 000 ₸']] }
+      rows: [['Легковая', 'от 5 000 ₸'], ['Джип', 'от 7 000 ₸']] },
+    { title: 'Мото-транспорт', note: '', head: ['Услуга', 'Цена'], rows: [['Мойка мотоцикла', 'от 2 000 ₸']] }
   ];
 
   /* ---------- СОСТОЯНИЕ ---------- */
@@ -185,37 +185,41 @@
   });
 
   /* ---------- ПРАЙС ---------- */
+  function plTable(head, rows, cls) {
+    return '<table' + (cls ? ' class="' + cls + '"' : '') + '><thead><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  }
+  function plMobile(g, ci) {
+    return plTable([g.head[0], g.head[ci + 1]], g.rows.map(function (r) { return [r[0], r[ci + 1]]; }));
+  }
   $('#priceList').innerHTML = PRICE_LIST.map(function (g, gi) {
-    return '<details class="pl reveal"' + (gi === 0 ? ' open' : '') + '><summary><span>' + g.title + (g.note ? '<small>' + g.note + '</small>' : '') + '</span></summary><div class="pl-body"><table><thead><tr>' +
-      g.head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      g.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') +
-      '</tbody></table></div></details>';
+    var body;
+    if (g.head.length > 2) {
+      /* широкая таблица: на ПК целиком, на телефоне выбор типа авто + 2 колонки без прокрутки */
+      body = plTable(g.head, g.rows, 'pl-wide') +
+        '<div class="pl-narrow"><div class="pl-cars">' + g.head.slice(1).map(function (h, i) { return '<button type="button"' + (i === 0 ? ' class="on"' : '') + ' data-ci="' + i + '">' + h + '</button>'; }).join('') + '</div>' +
+        '<div class="pl-m" data-g="' + gi + '">' + plMobile(g, 0) + '</div></div>';
+    } else body = plTable(g.head, g.rows);
+    return '<details class="pl reveal"' + (gi === 0 ? ' open' : '') + '><summary><span>' + g.title + (g.note ? '<small>' + g.note + '</small>' : '') + '</span></summary><div class="pl-body">' + body + '</div></details>';
   }).join('');
-
-  /* ---------- ДО / ПОСЛЕ ---------- */
-  var BA = [
-    'https://i8.photo.2gis.com/photo-gallery/0753bfa3-0d72-4dc8-bc10-4c01971d30ce.jpg',
-    'https://i1.photo.2gis.com/photo-gallery/250c8fcf-e95d-478f-90ef-d01c65f82d00.jpg',
-    'https://i0.photo.2gis.com/photo-gallery/52a5f032-2b76-44b6-8f92-6c6823c8695f.jpg'
-  ];
-  if (Array.isArray(CFG.beforeAfter) && CFG.beforeAfter.length) BA = CFG.beforeAfter;
-  var ba = $('#ba'), range = $('.ba-range', ba);
-  range.addEventListener('input', function () { ba.style.setProperty('--pos', range.value + '%'); });
-  $$('#baTabs button').forEach(function (b) {
+  $$('.pl-cars button').forEach(function (b) {
     b.addEventListener('click', function () {
-      $$('#baTabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
-      var src = BA[+b.dataset.ba]; if (!src) return;
-      var imgs = $$('img', ba);
-      ba.classList.add('swap');
-      setTimeout(function () {
-        if (typeof src === 'object') { imgs[0].src = src.after; imgs[1].src = src.before; }
-        else { imgs[0].src = src; imgs[1].src = src; }
-        imgs[0].onload = function () { ba.classList.remove('swap'); };
-        setTimeout(function () { ba.classList.remove('swap'); }, 700);
-        range.value = 50; ba.style.setProperty('--pos', '50%');
-      }, 250);
+      var box = b.closest('.pl-narrow'), m = $('.pl-m', box);
+      $$('button', box).forEach(function (x) { x.classList.toggle('on', x === b); });
+      m.innerHTML = plMobile(PRICE_LIST[+m.dataset.g], +b.dataset.ci);
     });
   });
+
+  /* ---------- ДО / ПОСЛЕ ---------- */
+  var ba = $('#ba'), range = $('.ba-range', ba);
+  /* настоящие фото: CFG.beforeAfter = [{ before: 'url', after: 'url' }] заменяют рисунок */
+  var pair = Array.isArray(CFG.beforeAfter) && CFG.beforeAfter[0];
+  if (pair && pair.before && pair.after) {
+    $('.ba-art-after', ba).innerHTML = '<img alt="После" src="' + pair.after + '">';
+    $('.ba-art-before', ba).innerHTML = '<img alt="До" src="' + pair.before + '">';
+    var exb = $('.ex-ba', ba); if (exb) exb.parentNode.removeChild(exb);
+  }
+  range.addEventListener('input', function () { ba.style.setProperty('--pos', range.value + '%'); });
   /* подсказка: ползунок сам «покачивается», когда блок появляется */
   var baHinted = false;
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es, o) {
@@ -225,6 +229,22 @@
       (function go() { if (i >= seq.length) return; ba.style.transition = ''; ba.style.setProperty('--pos', seq[i] + '%'); range.value = seq[i]; i++; setTimeout(go, 450); })();
     });
   }, { threshold: .6 }).observe(ba);
+
+  /* ---------- ФОТО В УСЛУГАХ: листание ---------- */
+  $$('.svc-car').forEach(function (car) {
+    var track = $('.svc-track', car), imgs = $$('img', track), dots = $('.svc-dots', car);
+    if (imgs.length < 2) { car.classList.add('single'); return; }
+    dots.innerHTML = imgs.map(function (_, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('');
+    var cur = 0;
+    function idx() { return Math.round(track.scrollLeft / track.clientWidth); }
+    function go(i) { i = (i + imgs.length) % imgs.length; track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }); }
+    track.addEventListener('scroll', function () {
+      var i = idx(); if (i === cur) return; cur = i;
+      $$('i', dots).forEach(function (d, k) { d.classList.toggle('on', k === i); });
+    }, { passive: true });
+    $('.prev', car).addEventListener('click', function () { go(idx() - 1); });
+    $('.next', car).addEventListener('click', function () { go(idx() + 1); });
+  });
 
   /* ---------- ЗАПИСЬ ---------- */
   var form = $('#bookForm'), daySel = $('#daySel'), timeSel = $('#timeSel'), svcSel = $('#svcSelect');
