@@ -56,7 +56,7 @@
     return s;
   }
 
-  function art(dirty) {
+  function art(dirty, bare) {
     var p = dirty ? 'bd' : 'bc', r = rnd(20261210), i, s = '';
     s += '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (dirty ? 'Грязный кроссовер до мойки' : 'Чистый кроссовер после мойки') + '"><defs>';
     s += '<linearGradient id="' + p + 'wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1a20"/><stop offset="1" stop-color="#2a2730"/></linearGradient>';
@@ -80,19 +80,21 @@
     s += '</defs>';
 
     // фон: бокс мойки (выходит за границы, чтобы заполнить любой формат)
+    if (!bare) {
     s += '<rect x="-1200" y="-800" width="4000" height="1600" fill="url(#' + p + 'wall)"/>';
     s += '<rect x="-1200" y="790" width="4000" height="900" fill="url(#' + p + 'floor)"/>';
     s += '<rect x="-1200" y="786" width="4000" height="6" fill="#3b3742"/>';
     for (i = -6; i < 14; i++) s += '<rect x="' + (i * 160 + 30) + '" y="60" width="100" height="10" rx="5" fill="#fff" opacity="' + (dirty ? '.25' : '.55') + '"/>';
     s += '<ellipse cx="800" cy="120" rx="900" ry="500" fill="url(#' + p + 'spot)"/>';
     s += '<text x="800" y="200" text-anchor="middle" font-family="Georgia,serif" font-size="64" letter-spacing="18" fill="#d4af6a" opacity="' + (dirty ? '.18' : '.4') + '">LUX LINE</text>';
+    }
     // тень
     s += '<ellipse cx="815" cy="795" rx="640" ry="26" fill="#000" opacity=".6"/>';
 
     if (!dirty) {
       // отражение на полу
       s += '<g opacity=".16" transform="translate(0,1588) scale(1,-1)">' + car(p, false) + '</g>';
-      s += '<rect x="-1200" y="792" width="4000" height="300" fill="url(#' + p + 'floor)" opacity=".55"/>';
+      if (!bare) s += '<rect x="-1200" y="792" width="4000" height="300" fill="url(#' + p + 'floor)" opacity=".55"/>';
     } else {
       // лужи и брызги на полу
       s += '<ellipse cx="420" cy="815" rx="190" ry="16" fill="#3a2e20" opacity=".7"/>';
